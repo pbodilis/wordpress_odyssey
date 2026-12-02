@@ -1,3 +1,4 @@
+<?php global $post, $query_string; ?>
 <?php get_header(); ?>
 
 <?php echo the_core()->get_rendered_monthly_archive_menu(); ?>

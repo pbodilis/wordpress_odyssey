@@ -22,14 +22,14 @@ class ExifManager
     const OPTION_NAME = 'odyssey_option_exif';
 
     static private $instance;
-    static public function get_instance(array $params = array()) {
+    static public function get_instance() {
         if (!isset(self::$instance)) {
-            self::$instance = new self($params);
+            self::$instance = new self();
         }
         return self::$instance;
     }
 
-    public function __construct(array $params = array()) {
+    public function __construct() {
         Admin::get_instance()->register($this);
         add_action('admin_init', array(&$this, 'admin_init'));
     }

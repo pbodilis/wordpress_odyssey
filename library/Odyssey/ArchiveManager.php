@@ -20,14 +20,14 @@ class ArchiveManager
     const ARCHIVE_MENU_TEMPLATE_FILE = 'archive_menu';
 
     static private $instance;
-    static public function get_instance(array $params = array()) {
+    static public function get_instance() {
         if (!isset(self::$instance)) {
-            self::$instance = new self($params);
+            self::$instance = new self();
         }
         return self::$instance;
     }
 
-    public function __construct(array $params = array()) {
+    public function __construct() {
     }
 
     public function get_link_to_most_recent_archive() {

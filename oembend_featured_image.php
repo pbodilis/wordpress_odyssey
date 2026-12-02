@@ -55,7 +55,7 @@ class ofi
 
                 add_filter( 'oembed_dataparse', array( $this, 'oembed_dataparse' ), 10, 3 );
                 $wp_embed->autoembed( $content );
-                remove_filter( 'oembed_dataparse', array( $this, 'oembed_dataparse' ), 10, 3 );
+                remove_filter( 'oembed_dataparse', array( $this, 'oembed_dataparse' ), 10 );
 
             }
         }

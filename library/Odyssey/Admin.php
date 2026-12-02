@@ -23,10 +23,10 @@ class Admin
     const OPTION_PAGE = 'odyssey_option_page';
 
     static private $instance;
-    static public function get_instance(array $params = array())
+    static public function get_instance()
     {
         if (!isset(self::$instance)) {
-            self::$instance = new self($params);
+            self::$instance = new self();
         }
         return self::$instance;
     }
