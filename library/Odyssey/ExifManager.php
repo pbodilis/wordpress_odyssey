@@ -141,9 +141,6 @@ class ExifManager
      */
     public function get_image_exif($post_id, $filename) {
         $option = $this->get_option();
-        if (false === $option) {
-            return false;
-        }
         $exifs = $this->read_exifs($post_id, $filename);
         $ret = array();
         foreach ($option as $name => $enabled) {
