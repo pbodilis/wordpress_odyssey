@@ -12,7 +12,6 @@
  */
 
 add_action( 'wp_insert_post', array( 'ofi', 'init' ) );
-add_action( 'wp_update_post', array( 'ofi', 'init' ) );
 
 /**
  * @package oEmbed_Featured_Image
@@ -38,11 +37,11 @@ class ofi
      * image from an embed in the post content (if one has not already been set).
      *
      * @param  int $post_id
-     * @return object|null
+     * @return void
      */
     public static function init( $post_id )
     {
-        return new self( $post_id );
+        new self( $post_id );
     }
 
     public function __construct( $post_id )

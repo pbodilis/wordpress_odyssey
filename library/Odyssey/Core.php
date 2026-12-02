@@ -376,7 +376,7 @@ class Core {
             'post_type'    => 'page',
             'post_status'  => 'publish',
             'title_li'     => NULL, //'<p id="page_list_title">' . __('Pages') . '</p>',
-            'echo'         => 0,
+            'echo'         => false,
         );
         return wp_list_pages( $args );
     }
