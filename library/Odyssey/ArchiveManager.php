@@ -182,7 +182,7 @@ class ArchiveManager
                 echo '            <a href="' . $menu_entry['link'] . '"> ' . $menu_entry['name'];
                 echo ' <span class="post_count">' . $menu_entry['count'] . '</span></a>' . PHP_EOL;
             } else {
-                echo $archive_section['name'] . PHP_EOL;
+                echo $menu_entry['name'] . PHP_EOL;
             }
             echo '        </span>' . PHP_EOL;
             $this->get_sub_archive_menu_rendering($menu_entry);
