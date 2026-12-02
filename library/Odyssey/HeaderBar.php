@@ -211,10 +211,16 @@ class HeaderBar
             }
             switch ($option) {
                 case 'random': // get a valid random post id
-                    $others[] = Core::get_instance()->get_random_post_url();
+                    $link = Core::get_instance()->get_random_post_url();
+                    if (false !== $link) {
+                        $others[] = $link;
+                    }
                     break;
                 case 'archives': // get a link to the latest archive
-                    $others[] = Core::get_instance()->get_archives_url();
+                    $link = Core::get_instance()->get_archives_url();
+                    if (false !== $link) {
+                        $others[] = $link;
+                    }
                     break;
                 default:
                     break;

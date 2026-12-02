@@ -47,6 +47,9 @@ class ArchiveManager
             "ORDER BY post_date DESC " .
             "LIMIT 1"
         );
+        if (empty($month)) {
+            return false;
+        }
         return get_month_link( $month[0]->year, $month[0]->month );
     }
     

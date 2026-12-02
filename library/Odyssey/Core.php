@@ -358,6 +358,9 @@ class Core {
 
         $a = new \stdClass();
         $a->url     = $this->archive_manager->get_link_to_most_recent_archive();
+        if (false === $a->url) {
+            return false;
+        }
         $a->title   = __( 'Archives', 'odyssey' );
         $a->name    = __( 'Archives', 'odyssey' );
         $a->classes = 'archives';
