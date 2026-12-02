@@ -78,6 +78,7 @@ class ofi
             // if ( in_array( @ $data->type, array( 'video' ) ) ) // Only set for video embeds
                 $this->set_thumb_by_url( $data->thumbnail_url, @ $data->title );
         }
+        return $return;
     }
 
     /**
