@@ -24,9 +24,9 @@ class Javascript
     const COMMENTS_NONCE           = 'oddyssey-ajax-comments-nonce';
 
     static private $instance;
-    static public function get_instance(array $params = array()) {
+    static public function get_instance() {
         if (!isset(self::$instance)) {
-            self::$instance = new self($params);
+            self::$instance = new self();
         }
         return self::$instance;
     }
@@ -80,8 +80,11 @@ class Javascript
             'ajaxurl'   => admin_url('admin-ajax.php'),
         );
         if (is_home() || is_single()) {
-            $locale_script['posts']                     = Core::get_instance()->get_post_and_adjacents();
-            $locale_script['comment_form_ajax_enabled'] = CommentManager::get_instance()->get_option('comment_form_ajax_enabled');
+            $posts = Core::get_instance()->get_post_and_adjacents();
+            if (!empty($posts)) {
+                $locale_script['posts'] = $posts;
+            }
+            $locale_script['comment_form_ajax_enabled'] = CommentManager::get_instance()->is_ajax_enabled() ? 'true' : 'false';
             $locale_script[self::POST_NONCE_EMBEDNAME]  = wp_create_nonce(self::POST_NONCE);
 
             // declare the URL to the file that handles the AJAX request (wp-admin/admin-ajax.php)
@@ -116,7 +119,7 @@ class Javascript
 
         // find something better than direct access to $_GET/$_POST
         $ret = array(
-            'posts'                    => Core::get_instance()->get_post_and_adjacents($_GET['id'], 'none'),
+            'posts'                    => Core::get_instance()->get_post_and_adjacents($_GET['id'] ?? null, 'none'),
             self::POST_NONCE_EMBEDNAME => wp_create_nonce(self::POST_NONCE),
         );
         echo json_encode($ret);

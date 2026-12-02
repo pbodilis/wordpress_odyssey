@@ -20,14 +20,14 @@ class ArchiveManager
     const ARCHIVE_MENU_TEMPLATE_FILE = 'archive_menu';
 
     static private $instance;
-    static public function get_instance(array $params = array()) {
+    static public function get_instance() {
         if (!isset(self::$instance)) {
-            self::$instance = new self($params);
+            self::$instance = new self();
         }
         return self::$instance;
     }
 
-    public function __construct(array $params = array()) {
+    public function __construct() {
     }
 
     public function get_link_to_most_recent_archive() {
@@ -47,6 +47,9 @@ class ArchiveManager
             "ORDER BY post_date DESC " .
             "LIMIT 1"
         );
+        if (empty($month)) {
+            return false;
+        }
         return get_month_link( $month[0]->year, $month[0]->month );
     }
     
@@ -105,12 +108,15 @@ class ArchiveManager
      * @returns array of parent categories id
      */
     private function get_parent_categories($id) {
-        if (0 == $id) {
+        if (empty($id)) {
             return array(0);
         }
 
         $parent = get_category( $id );
-        return array_merge($this->get_parent_categories($parent->category_parent), array(intval($id)));
+        if (!($parent instanceof \WP_Term)) {
+            return array(0);
+        }
+        return array_merge($this->get_parent_categories($parent->parent), array(intval($id)));
     }
 
     public function get_categories() {
@@ -124,19 +130,19 @@ class ArchiveManager
         $i = -1;
         $l = array();
         foreach($categories as $category) {
-            if ($category->category_parent == 0) {
+            if ($category->parent == 0 || !isset($l[$category->parent])) {
                 $tmp =& $cats;
             } else {
-                $tmp =& $l[$category->category_parent]['menu_entries'];
+                $tmp =& $l[$category->parent]['menu_entries'];
             }
             $i = array_push($tmp, array(
-                'count'        => $category->category_count,
-                'name'         => $category->cat_name,
-                'extended'     => in_array($category->cat_ID, $parent_cats) ? 'extended' : '',
+                'count'        => $category->count,
+                'name'         => $category->name,
+                'extended'     => in_array($category->term_id, $parent_cats) ? 'extended' : '',
                 'link'         => get_category_link( $category->term_id ),
                 'menu_entries' => array(),
             )) - 1;
-            $l[$category->cat_ID] =& $tmp[$i];
+            $l[$category->term_id] =& $tmp[$i];
         }
         return array(
             'extended'     => 'extended',
@@ -179,7 +185,7 @@ class ArchiveManager
                 echo '            <a href="' . $menu_entry['link'] . '"> ' . $menu_entry['name'];
                 echo ' <span class="post_count">' . $menu_entry['count'] . '</span></a>' . PHP_EOL;
             } else {
-                echo $archive_section['name'] . PHP_EOL;
+                echo $menu_entry['name'] . PHP_EOL;
             }
             echo '        </span>' . PHP_EOL;
             $this->get_sub_archive_menu_rendering($menu_entry);

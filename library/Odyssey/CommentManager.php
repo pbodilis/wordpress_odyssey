@@ -20,14 +20,14 @@ class CommentManager
     const OPTION_NAME = 'odyssey_option_comment';
 
     static private $instance;
-    static public function get_instance(array $params = array()) {
+    static public function get_instance() {
         if (!isset(self::$instance)) {
-            self::$instance = new self($params);
+            self::$instance = new self();
         }
         return self::$instance;
     }
 
-    public function __construct(array $params = array()) {
+    public function __construct() {
         Admin::get_instance()->register($this);
         add_action('admin_init', array(&$this, 'admin_init'));
 
@@ -61,7 +61,7 @@ class CommentManager
     public function get_option() {
         $default = self::get_default_options();
         $option = get_option(self::OPTION_NAME, self::get_default_options());
-        if (empty($option)) {
+        if (!is_array($option)) {
             $option = array();
         }
         foreach($default as $key => $value) {
@@ -145,8 +145,13 @@ class CommentManager
         return $comments;
     }
 
+    public function is_ajax_enabled() {
+        $option = $this->get_option();
+        return !empty($option['comment_form_ajax_enabled']);
+    }
+
     public function comment_post($comment_ID, $comment_status) {
-        if ( ! $this->get_option( 'comment_form_ajax_enabled' ) ) return;
+        if ( ! $this->is_ajax_enabled() ) return;
 
         wp_list_comments( array(
             'style'       => 'ol',
@@ -156,6 +161,9 @@ class CommentManager
     }
 
     public function no_comment_redirection($location) {
+        if ( ! $this->is_ajax_enabled() ) {
+            return $location;
+        }
         die();
     }
 }

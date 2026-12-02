@@ -24,6 +24,7 @@ class Core {
     protected $js_handle;
 
     protected $blog;
+    protected $random_post;
 
     static private $instance;
     static public function get_instance(array $params = array()) {
@@ -133,17 +134,24 @@ class Core {
 
     public function get_post_and_adjacents($post_id = NULL, $adjacent = 'both') {
         $current = $this->get_post($post_id);
+        if (null === $current) {
+            return array();
+        }
         $ret = array(
             'current_ID' => $current->ID,
             $current->ID => $current,
         );
         if (('both' == $adjacent || 'next' == $adjacent) && isset($current->next_ID)) {
             $next = $this->get_post($current->next_ID);
-            $ret[$next->ID] = $next;
+            if (null !== $next) {
+                $ret[$next->ID] = $next;
+            }
         }
         if (('both' == $adjacent || 'previous' == $adjacent) && isset($current->previous_ID)) {
             $prev = $this->get_post($current->previous_ID);
-            $ret[$prev->ID] = $prev;
+            if (null !== $prev) {
+                $ret[$prev->ID] = $prev;
+            }
         }
         return $ret;
     }
@@ -165,17 +173,26 @@ class Core {
             }
             global $post;
         } else if ('random' == $post_id) {
-            global $post;
-            $post = $this->get_random_post();
-            if (isset($this->post_cache[$post->ID])) {
-                return $this->post_cache[$post->ID];
+            $random_id = $this->get_random_post_id();
+            if (false === $random_id) {
+                return null;
             }
+            if (isset($this->post_cache[$random_id])) {
+                return $this->post_cache[$random_id];
+            }
+            global $post;
+            $post = get_post($random_id);
         } else {
             if (isset($this->post_cache[$post_id])) {
                 return $this->post_cache[$post_id];
             }
             global $post;
             $post = get_post($post_id);
+        }
+
+        if (!($post instanceof \WP_Post)) {
+            wp_reset_query();
+            return null;
         }
 
         $ret->ID      = $post->ID;
@@ -193,7 +210,13 @@ class Core {
 
         $ret->format  = get_post_format($post->ID);
         if ($ret->format == 'image') {
-            $ret->image = $this->get_post_image($post->ID);
+            $image = $this->get_post_image($post->ID);
+            if (false === $image) {
+                // image post without any usable image: display it as a standard post
+                $ret->format = false;
+            } else {
+                $ret->image = $image;
+            }
         } else if ($ret->format == 'video') {
             $ret->video = $this->get_post_video($after_more[0]);
         }
@@ -225,7 +248,9 @@ class Core {
     }
 
     /**
-     * @return the first attached image of a post as the main post image
+     * Get the featured image of a post, or its first attached image.
+     *
+     * @return \stdClass|false
      */
     public function get_post_image($post_id) {
         $ret = new \stdClass();
@@ -242,13 +267,17 @@ class Core {
             );
 
             $attachments = get_children( $args );
-            if ($attachments) {
-                $attachment = current($attachments);
+            if (!$attachments) {
+                return false;
             }
+            $attachment = current($attachments);
             $image_id = $attachment->ID;
         }
 
         $data = wp_get_attachment_image_src($image_id, 'full');
+        if (!$data) {
+            return false;
+        }
         $ret->url    = $data[0];
         $ret->width  = $data[1];
         $ret->height = $data[2];
@@ -261,7 +290,9 @@ class Core {
     }
 
     /**
-     * @return the first attached image of a post as the main post image
+     * Get the oEmbed data of a video post.
+     *
+     * @return \stdClass
      */
     public function get_post_video($url) {
         global $content_width;
@@ -287,7 +318,7 @@ class Core {
         $ret = array();
         $categories = get_the_category($post_id);
         foreach($categories as $category) {
-            $ret[$category->cat_name] = get_category_link( $category->term_id );
+            $ret[$category->name] = get_category_link( $category->term_id );
         }
         return $ret;
     }
@@ -308,7 +339,7 @@ class Core {
                 $this->random_post = current($posts);
             }
         }
-        return $this->random_post->ID;
+        return $this->random_post ? $this->random_post->ID : false;
     }
 
     public function get_random_post_url() {
@@ -331,6 +362,9 @@ class Core {
 
         $a = new \stdClass();
         $a->url     = $this->archive_manager->get_link_to_most_recent_archive();
+        if (false === $a->url) {
+            return false;
+        }
         $a->title   = __( 'Archives', 'odyssey' );
         $a->name    = __( 'Archives', 'odyssey' );
         $a->classes = 'archives';
@@ -341,12 +375,12 @@ class Core {
         $args = array(
             'sort_order'   => 'ASC',
             'sort_column'  => 'ID',
-            'hierarchical' => 1,
+            'hierarchical' => true,
             'parent'       => -1,
             'post_type'    => 'page',
             'post_status'  => 'publish',
-            'title_li'     => NULL, //'<p id="page_list_title">' . __('Pages') . '</p>',
-            'echo'         => 0,
+            'title_li'     => '', //'<p id="page_list_title">' . __('Pages') . '</p>',
+            'echo'         => false,
         );
         return wp_list_pages( $args );
     }

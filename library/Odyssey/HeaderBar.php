@@ -21,14 +21,14 @@ class HeaderBar
     const OTHER_LINKS_OPTION_NAME = 'odyssey_option_headerbar_other_links';
 
     static private $instance;
-    static public function get_instance(array $params = array()) {
+    static public function get_instance() {
         if (!isset(self::$instance)) {
-            self::$instance = new self($params);
+            self::$instance = new self();
         }
         return self::$instance;
     }
 
-    public function __construct(array $params = array()) {
+    public function __construct() {
         Admin::get_instance()->register($this);
         add_action('admin_init', array(&$this, 'admin_init_syndication'));
         add_action('admin_init', array(&$this, 'admin_init_other_links'));
@@ -60,7 +60,7 @@ class HeaderBar
     public function get_option_syndication() {
         $default = self::get_default_option_syndication();
         $option = get_option(self::SYNDICATION_OPTION_NAME, $default);
-        if (empty($option)) {
+        if (!is_array($option)) {
             $option = array();
         }
         foreach($default as $key => $value) {
@@ -84,6 +84,7 @@ class HeaderBar
     }
 
     public function sanitize_option_syndication($input) {
+        $input = is_array($input) ? $input : array();
         $option = get_option(self::SYNDICATION_OPTION_NAME, self::get_default_option_syndication());
         foreach($option as $key => $enabled) {
             if (array_key_exists($key, $input) && $input[$key] === 'on') {
@@ -137,7 +138,7 @@ class HeaderBar
     public function get_option_other_links() {
         $default = self::get_default_header_bar_other_links_option();
         $option = get_option(self::OTHER_LINKS_OPTION_NAME, $default);
-        if (empty($option)) {
+        if (!is_array($option)) {
             $option = array();
         }
         foreach($default as $key => $value) {
@@ -210,10 +211,16 @@ class HeaderBar
             }
             switch ($option) {
                 case 'random': // get a valid random post id
-                    $others[] = Core::get_instance()->get_random_post_url();
+                    $link = Core::get_instance()->get_random_post_url();
+                    if (false !== $link) {
+                        $others[] = $link;
+                    }
                     break;
                 case 'archives': // get a link to the latest archive
-                    $others[] = Core::get_instance()->get_archives_url();
+                    $link = Core::get_instance()->get_archives_url();
+                    if (false !== $link) {
+                        $others[] = $link;
+                    }
                     break;
                 default:
                     break;

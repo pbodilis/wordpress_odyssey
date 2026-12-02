@@ -1,3 +1,4 @@
+<?php global $post, $query_string; ?>
 <?php get_header(); ?>
 
 <?php echo the_core()->get_rendered_monthly_archive_menu(); ?>
@@ -23,6 +24,7 @@
             query_posts( $query_string . '&posts_per_page=-1' );
             while ( have_posts() ) { /* Start the Loop */
                 the_post();
+                $post_thumbnail_id = 0;
                 echo '<li>' . PHP_EOL;
 
                 // try first to get the post thumbnail
@@ -45,10 +47,11 @@
                     }
                 }
                 $thumbnail = wp_get_attachment_image_src( $post_thumbnail_id, 'thumbnail' );
+                $thumbnail_url = $thumbnail ? $thumbnail[0] : '';
 
                 echo '    <a class="thumbnail" href="' . get_permalink() .
                         '" title="' . get_the_title() .
-                        '" style="background-image: url(' . $thumbnail[0] . ')"></a>' . PHP_EOL;
+                        '" style="background-image: url(' . $thumbnail_url . ')"></a>' . PHP_EOL;
                 echo '</li>' . PHP_EOL;
             }
             ?>

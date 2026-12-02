@@ -1,3 +1,4 @@
+<?php global $post; ?>
     <section id="comments">
         <div id="responses">
             <h3 class="comments-title">

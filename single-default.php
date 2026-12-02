@@ -1,3 +1,4 @@
+<?php global $post; ?>
 <div id="photo_wrapper" class="<?php echo $post->class; ?>">
     <figure id="photo_container" class="">
         <img src="" alt="" />

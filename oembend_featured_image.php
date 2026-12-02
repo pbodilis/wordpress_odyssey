@@ -12,7 +12,6 @@
  */
 
 add_action( 'wp_insert_post', array( 'ofi', 'init' ) );
-add_action( 'wp_update_post', array( 'ofi', 'init' ) );
 
 /**
  * @package oEmbed_Featured_Image
@@ -34,17 +33,19 @@ class ofi
     private $_post_id;
 
     /**
-     * Sets up an instance if called statically, and attempts to set the featured
+     * Sets up an instance and attempts to set the featured
      * image from an embed in the post content (if one has not already been set).
      *
      * @param  int $post_id
-     * @return object|null
+     * @return void
      */
-    public function init( $post_id )
+    public static function init( $post_id )
     {
-        if ( ! isset( $this ) )
-            return new ofi( $post_id );
+        new self( $post_id );
+    }
 
+    public function __construct( $post_id )
+    {
         global $wp_embed;
 
         $this->_post_id = absint( $post_id );
@@ -54,18 +55,10 @@ class ofi
 
                 add_filter( 'oembed_dataparse', array( $this, 'oembed_dataparse' ), 10, 3 );
                 $wp_embed->autoembed( $content );
-                remove_filter( 'oembed_dataparse', array( $this, 'oembed_dataparse' ), 10, 3 );
+                remove_filter( 'oembed_dataparse', array( $this, 'oembed_dataparse' ), 10 );
 
             }
         }
-    }
-
-    /**
-     * @see init()
-     */
-    public function __construct( $post_id )
-    {
-        $this->init( $post_id );
     }
 
     /**
@@ -84,6 +77,7 @@ class ofi
             // if ( in_array( @ $data->type, array( 'video' ) ) ) // Only set for video embeds
                 $this->set_thumb_by_url( $data->thumbnail_url, @ $data->title );
         }
+        return $return;
     }
 
     /**
@@ -105,7 +99,7 @@ class ofi
         $temp = download_url( $url );
 
         if ( ! is_wp_error( $temp ) && $info = @ getimagesize( $temp ) ) {
-            if ( ! strlen( $title ) )
+            if ( $title === null || ! strlen( $title ) )
                 $title = null;
 
             if ( ! $ext = image_type_to_extension( $info[2] ) )
