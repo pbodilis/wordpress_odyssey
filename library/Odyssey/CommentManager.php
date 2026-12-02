@@ -61,7 +61,7 @@ class CommentManager
     public function get_option() {
         $default = self::get_default_options();
         $option = get_option(self::OPTION_NAME, self::get_default_options());
-        if (empty($option)) {
+        if (!is_array($option)) {
             $option = array();
         }
         foreach($default as $key => $value) {

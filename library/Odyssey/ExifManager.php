@@ -59,7 +59,7 @@ class ExifManager
     public function get_option() {
         $default = self::get_default_options();
         $option = get_option(self::OPTION_NAME, self::get_default_options());
-        if (empty($option)) {
+        if (!is_array($option)) {
             $option = array();
         }
         foreach($default as $key => $value) {
@@ -183,7 +183,7 @@ class ExifManager
 
     public function get_capture_date($post_id, $filename) {
         $exifs = $this->read_exifs($post_id, $filename);
-        if (isset($exifs['DateTimeOriginal']) && 'a' !== $exifs['DateTimeOriginal']) {
+        if (isset($exifs['DateTimeOriginal']) && is_string($exifs['DateTimeOriginal']) && 'a' !== $exifs['DateTimeOriginal']) {
             return date_i18n(get_option('date_format'), strtotime($exifs['DateTimeOriginal']));
         } else {
             return false;
@@ -197,27 +197,36 @@ class ExifManager
         $exifs = array();
         $meta = get_post_meta($post_id, self::METADATA_NAME);
         if (empty($meta)) {
-            $exifs = @exif_read_data($filename, 'EXIF');
+            $exifs = is_string($filename) && is_file($filename)
+                ? @exif_read_data($filename, 'EXIF') : array();
             update_post_meta($post_id, self::METADATA_NAME, $exifs);
         } else {
             $exifs = current($meta);
         }
 
-        return $exifs;
+        return is_array($exifs) ? $exifs : array();
     }
 
     /**
      * compute mathematic string (such as the one contained in an exif field) without the use of eval
      */
     static private function compute_math($math_string) {
-        $math_string = trim($math_string);                                   // trim white spaces
-        $math_string = preg_replace('[^0-9\+-\*\/\(\) ]', '', $math_string); // remove any non-numbers chars; exception for math operators
-        if (empty($math_string)) {
+        // EXIF focal lengths and aperture values are numbers or rational numbers.
+        if (!is_scalar($math_string)) {
             return false;
         }
-
-        $compute = create_function("", "return (" . $math_string . ");" );
-        return 0 + $compute();
+        $parts = explode('/', trim((string) $math_string));
+        if (count($parts) > 2 || !is_numeric(trim($parts[0]))) {
+            return false;
+        }
+        $value = (float) trim($parts[0]);
+        if (count($parts) === 2) {
+            if (!is_numeric(trim($parts[1])) || (float) trim($parts[1]) == 0.0) {
+                return false;
+            }
+            $value /= (float) trim($parts[1]);
+        }
+        return is_finite($value) ? $value : false;
     }
 
     /**
@@ -235,6 +244,9 @@ class ExifManager
             7 => __( 'Portrait mode',     'odyssey' ),
             8 => __( 'Landscape mode',    'odyssey' ),
         );
+        if (!is_int($ep) && !is_string($ep)) {
+            return false;
+        }
         if ( ! array_key_exists( $ep, $ep2str ) ) {
             $ep = 0;
         }

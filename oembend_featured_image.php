@@ -34,17 +34,19 @@ class ofi
     private $_post_id;
 
     /**
-     * Sets up an instance if called statically, and attempts to set the featured
+     * Sets up an instance and attempts to set the featured
      * image from an embed in the post content (if one has not already been set).
      *
      * @param  int $post_id
      * @return object|null
      */
-    public function init( $post_id )
+    public static function init( $post_id )
     {
-        if ( ! isset( $this ) )
-            return new ofi( $post_id );
+        return new self( $post_id );
+    }
 
+    public function __construct( $post_id )
+    {
         global $wp_embed;
 
         $this->_post_id = absint( $post_id );
@@ -58,14 +60,6 @@ class ofi
 
             }
         }
-    }
-
-    /**
-     * @see init()
-     */
-    public function __construct( $post_id )
-    {
-        $this->init( $post_id );
     }
 
     /**
@@ -105,7 +99,7 @@ class ofi
         $temp = download_url( $url );
 
         if ( ! is_wp_error( $temp ) && $info = @ getimagesize( $temp ) ) {
-            if ( ! strlen( $title ) )
+            if ( $title === null || ! strlen( $title ) )
                 $title = null;
 
             if ( ! $ext = image_type_to_extension( $info[2] ) )

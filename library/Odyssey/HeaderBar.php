@@ -60,7 +60,7 @@ class HeaderBar
     public function get_option_syndication() {
         $default = self::get_default_option_syndication();
         $option = get_option(self::SYNDICATION_OPTION_NAME, $default);
-        if (empty($option)) {
+        if (!is_array($option)) {
             $option = array();
         }
         foreach($default as $key => $value) {
@@ -84,6 +84,7 @@ class HeaderBar
     }
 
     public function sanitize_option_syndication($input) {
+        $input = is_array($input) ? $input : array();
         $option = get_option(self::SYNDICATION_OPTION_NAME, self::get_default_option_syndication());
         foreach($option as $key => $enabled) {
             if (array_key_exists($key, $input) && $input[$key] === 'on') {
@@ -137,7 +138,7 @@ class HeaderBar
     public function get_option_other_links() {
         $default = self::get_default_header_bar_other_links_option();
         $option = get_option(self::OTHER_LINKS_OPTION_NAME, $default);
-        if (empty($option)) {
+        if (!is_array($option)) {
             $option = array();
         }
         foreach($default as $key => $value) {

@@ -105,7 +105,7 @@ class ArchiveManager
      * @returns array of parent categories id
      */
     private function get_parent_categories($id) {
-        if (0 == $id) {
+        if (empty($id)) {
             return array(0);
         }
 
@@ -124,7 +124,7 @@ class ArchiveManager
         $i = -1;
         $l = array();
         foreach($categories as $category) {
-            if ($category->category_parent == 0) {
+            if ($category->category_parent == 0 || !isset($l[$category->category_parent])) {
                 $tmp =& $cats;
             } else {
                 $tmp =& $l[$category->category_parent]['menu_entries'];

@@ -24,6 +24,7 @@ class Core {
     protected $js_handle;
 
     protected $blog;
+    protected $random_post;
 
     static private $instance;
     static public function get_instance(array $params = array()) {
