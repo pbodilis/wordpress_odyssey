@@ -113,7 +113,10 @@ class ArchiveManager
         }
 
         $parent = get_category( $id );
-        return array_merge($this->get_parent_categories($parent->category_parent), array(intval($id)));
+        if (!($parent instanceof \WP_Term)) {
+            return array(0);
+        }
+        return array_merge($this->get_parent_categories($parent->parent), array(intval($id)));
     }
 
     public function get_categories() {
@@ -127,19 +130,19 @@ class ArchiveManager
         $i = -1;
         $l = array();
         foreach($categories as $category) {
-            if ($category->category_parent == 0 || !isset($l[$category->category_parent])) {
+            if ($category->parent == 0 || !isset($l[$category->parent])) {
                 $tmp =& $cats;
             } else {
-                $tmp =& $l[$category->category_parent]['menu_entries'];
+                $tmp =& $l[$category->parent]['menu_entries'];
             }
             $i = array_push($tmp, array(
-                'count'        => $category->category_count,
-                'name'         => $category->cat_name,
-                'extended'     => in_array($category->cat_ID, $parent_cats) ? 'extended' : '',
+                'count'        => $category->count,
+                'name'         => $category->name,
+                'extended'     => in_array($category->term_id, $parent_cats) ? 'extended' : '',
                 'link'         => get_category_link( $category->term_id ),
                 'menu_entries' => array(),
             )) - 1;
-            $l[$category->cat_ID] =& $tmp[$i];
+            $l[$category->term_id] =& $tmp[$i];
         }
         return array(
             'extended'     => 'extended',

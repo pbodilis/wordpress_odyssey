@@ -248,7 +248,9 @@ class Core {
     }
 
     /**
-     * @return the first attached image of a post as the main post image
+     * Get the featured image of a post, or its first attached image.
+     *
+     * @return \stdClass|false
      */
     public function get_post_image($post_id) {
         $ret = new \stdClass();
@@ -288,7 +290,9 @@ class Core {
     }
 
     /**
-     * @return the first attached image of a post as the main post image
+     * Get the oEmbed data of a video post.
+     *
+     * @return \stdClass
      */
     public function get_post_video($url) {
         global $content_width;
@@ -314,7 +318,7 @@ class Core {
         $ret = array();
         $categories = get_the_category($post_id);
         foreach($categories as $category) {
-            $ret[$category->cat_name] = get_category_link( $category->term_id );
+            $ret[$category->name] = get_category_link( $category->term_id );
         }
         return $ret;
     }

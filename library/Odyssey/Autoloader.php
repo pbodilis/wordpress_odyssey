@@ -36,7 +36,7 @@ class Autoloader
      *
      * @param string $baseDir Odyssey library base directory (default: dirname(__FILE__).'/..')
      *
-     * @return Odyssey_Autoloader Registered Autoloader instance
+     * @return self Registered Autoloader instance
      */
     public static function register($baseDir = null) {
         $loader = new self($baseDir);
