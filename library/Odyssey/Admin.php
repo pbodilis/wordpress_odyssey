@@ -17,8 +17,6 @@ namespace Odyssey;
  */
 class Admin
 {
-    private $managers = array();
-
     const OPTION_GROUP = 'odyssey_options';
     const OPTION_PAGE = 'odyssey_option_page';
 
@@ -41,7 +39,6 @@ class Admin
 
     public function register(&$m)
     {
-//         $this->managers[] = &$m;
     }
 
 //     public function theme_options_init()

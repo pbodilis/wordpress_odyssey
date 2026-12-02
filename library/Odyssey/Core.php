@@ -375,11 +375,11 @@ class Core {
         $args = array(
             'sort_order'   => 'ASC',
             'sort_column'  => 'ID',
-            'hierarchical' => 1,
+            'hierarchical' => true,
             'parent'       => -1,
             'post_type'    => 'page',
             'post_status'  => 'publish',
-            'title_li'     => NULL, //'<p id="page_list_title">' . __('Pages') . '</p>',
+            'title_li'     => '', //'<p id="page_list_title">' . __('Pages') . '</p>',
             'echo'         => false,
         );
         return wp_list_pages( $args );
