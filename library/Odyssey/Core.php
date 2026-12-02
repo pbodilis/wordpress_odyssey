@@ -210,7 +210,13 @@ class Core {
 
         $ret->format  = get_post_format($post->ID);
         if ($ret->format == 'image') {
-            $ret->image = $this->get_post_image($post->ID);
+            $image = $this->get_post_image($post->ID);
+            if (false === $image) {
+                // image post without any usable image: display it as a standard post
+                $ret->format = false;
+            } else {
+                $ret->image = $image;
+            }
         } else if ($ret->format == 'video') {
             $ret->video = $this->get_post_video($after_more[0]);
         }
@@ -259,13 +265,17 @@ class Core {
             );
 
             $attachments = get_children( $args );
-            if ($attachments) {
-                $attachment = current($attachments);
+            if (!$attachments) {
+                return false;
             }
+            $attachment = current($attachments);
             $image_id = $attachment->ID;
         }
 
         $data = wp_get_attachment_image_src($image_id, 'full');
+        if (!$data) {
+            return false;
+        }
         $ret->url    = $data[0];
         $ret->width  = $data[1];
         $ret->height = $data[2];
