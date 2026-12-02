@@ -134,17 +134,24 @@ class Core {
 
     public function get_post_and_adjacents($post_id = NULL, $adjacent = 'both') {
         $current = $this->get_post($post_id);
+        if (null === $current) {
+            return array();
+        }
         $ret = array(
             'current_ID' => $current->ID,
             $current->ID => $current,
         );
         if (('both' == $adjacent || 'next' == $adjacent) && isset($current->next_ID)) {
             $next = $this->get_post($current->next_ID);
-            $ret[$next->ID] = $next;
+            if (null !== $next) {
+                $ret[$next->ID] = $next;
+            }
         }
         if (('both' == $adjacent || 'previous' == $adjacent) && isset($current->previous_ID)) {
             $prev = $this->get_post($current->previous_ID);
-            $ret[$prev->ID] = $prev;
+            if (null !== $prev) {
+                $ret[$prev->ID] = $prev;
+            }
         }
         return $ret;
     }
@@ -181,6 +188,11 @@ class Core {
             }
             global $post;
             $post = get_post($post_id);
+        }
+
+        if (!($post instanceof \WP_Post)) {
+            wp_reset_query();
+            return null;
         }
 
         $ret->ID      = $post->ID;

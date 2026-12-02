@@ -80,7 +80,10 @@ class Javascript
             'ajaxurl'   => admin_url('admin-ajax.php'),
         );
         if (is_home() || is_single()) {
-            $locale_script['posts']                     = Core::get_instance()->get_post_and_adjacents();
+            $posts = Core::get_instance()->get_post_and_adjacents();
+            if (!empty($posts)) {
+                $locale_script['posts'] = $posts;
+            }
             $locale_script['comment_form_ajax_enabled'] = CommentManager::get_instance()->get_option('comment_form_ajax_enabled');
             $locale_script[self::POST_NONCE_EMBEDNAME]  = wp_create_nonce(self::POST_NONCE);
 
