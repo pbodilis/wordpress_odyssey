@@ -166,11 +166,15 @@ class Core {
             }
             global $post;
         } else if ('random' == $post_id) {
-            global $post;
-            $post = $this->get_random_post();
-            if (isset($this->post_cache[$post->ID])) {
-                return $this->post_cache[$post->ID];
+            $random_id = $this->get_random_post_id();
+            if (false === $random_id) {
+                return null;
             }
+            if (isset($this->post_cache[$random_id])) {
+                return $this->post_cache[$random_id];
+            }
+            global $post;
+            $post = get_post($random_id);
         } else {
             if (isset($this->post_cache[$post_id])) {
                 return $this->post_cache[$post_id];
@@ -309,7 +313,7 @@ class Core {
                 $this->random_post = current($posts);
             }
         }
-        return $this->random_post->ID;
+        return $this->random_post ? $this->random_post->ID : false;
     }
 
     public function get_random_post_url() {
